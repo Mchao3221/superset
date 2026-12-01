@@ -28,6 +28,14 @@ const TOOLTIP_OFFSET = 14;
 const TOOLTIP_MARGIN = 8;
 /** tooltip 的估算宽度，仅用于把它从右边缘推回来。 */
 const TOOLTIP_ESTIMATED_WIDTH = 240;
+/**
+ * 图形相对容器的缩放比例。
+ *
+ * 布局按整块画布计算，1:1 渲染时鱼头鱼尾与上下骨骼会紧贴卡片边缘；统一缩
+ * 到 76.5% 再居中，四周自然留出边距，同时保持所有图元的相对比例不变。
+ * 数值取上一档 90% 再缩 15%（0.9 × 0.85）。
+ */
+const CHART_SCALE = 0.765;
 
 interface HoverState {
   /** 第一行：这条原因的完整路径，或主骨自身的名字。 */
@@ -63,6 +71,11 @@ export default function Fishbone({
   // 同一页面可能有多个鱼骨图，渐变 id 必须逐实例唯一。
   const gradientId = `fishbone-body-${useId().replace(/:/g, '')}`;
   const bodyPaint = `url(#${gradientId})`;
+  // 用放大的 viewBox 实现整体缩放：坐标系四周各扩出一圈，内容等比缩小并居中。
+  const viewWidth = width / CHART_SCALE;
+  const viewHeight = height / CHART_SCALE;
+  const viewX = -(viewWidth - width) / 2;
+  const viewY = -(viewHeight - height) / 2;
 
   const moveTooltip = useCallback(
     (event: MouseEvent, title: string, detail: string | null) => {
@@ -128,6 +141,7 @@ export default function Fishbone({
         height={height}
         role="img"
         style={{ display: 'block', overflow: 'visible' }}
+        viewBox={`${viewX} ${viewY} ${viewWidth} ${viewHeight}`}
         width={width}
       >
         {/* 鱼身渐变：从鱼尾的亮蓝过渡到鱼头的深藏青。 */}
