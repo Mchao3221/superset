@@ -39,17 +39,17 @@ const OTHER_BARS_COLOR = '#2e7dd1';
 /**
  * 累计曲线的颜色。
  *
- * 同样取固定色值而不是走分类调色板：这条线是叠加在柱子之上的第二套读数，
- * 走调色板会被分配成某根柱子的同色，两条线就分不开了。
+ * 取固定黑色，与三档柱子配色（红、橙、蓝）都拉开距离：这条线是叠加在柱子
+ * 之上的第二套读数，走调色板会被分配成某根柱子的同色，两条线就分不开了。
  *
- * 注意它与 KEY_BARS_COLOR 是同一个值：曲线和「关键少数」那批柱子同色，
- * 靠线宽与空心拐点标记区分两者。
+ * 注意它与 80% 阈值线、80/20 分界线用的 EIGHTY_LINE_COLOR（红色）也不同，
+ * 三者各司其职：靠颜色与线型（实线 / 虚线）区分，线宽保持一致。
  */
-const CUMULATIVE_LINE_COLOR = '#e08a16';
-/** 累计曲线的线宽。 */
-const CUMULATIVE_LINE_WIDTH = 4;
-/** 累计曲线拐点标记的直径。空心圈比实心点显瘦，跟着线宽一起放大。 */
-const CUMULATIVE_SYMBOL_SIZE = 9;
+const CUMULATIVE_LINE_COLOR = '#000000';
+/** 累计曲线的线宽，与 80% 阈值虚线保持一致。 */
+const CUMULATIVE_LINE_WIDTH = 2;
+/** 累计曲线拐点标记的直径：实心小点，不喧宾夺主。 */
+const CUMULATIVE_SYMBOL_SIZE = 5;
 
 /**
  * 柱子的最大宽度：原先 56px，再放宽 15%。
@@ -256,15 +256,20 @@ export default function transformProps(
               type: 'line' as const,
               yAxisIndex: 1,
               data: cumulativePct,
-              // 空心圈：ECharts 的 empty* 记号只描边不填充，描边色取自
-              // itemStyle.color，图例里也会跟着显示成同一条线的颜色。
-              symbol: 'emptyCircle',
+              // 实心小点：填充色取自 itemStyle.color，图例里也会跟着显示成
+              // 同一条线的颜色。
+              symbol: 'circle',
               symbolSize: CUMULATIVE_SYMBOL_SIZE,
               // Above the bars so the vertex markers are never clipped.
               z: 3,
-              lineStyle: { width: CUMULATIVE_LINE_WIDTH, color: CUMULATIVE_LINE_COLOR },
+              lineStyle: {
+                width: CUMULATIVE_LINE_WIDTH,
+                color: CUMULATIVE_LINE_COLOR,
+              },
               itemStyle: { color: CUMULATIVE_LINE_COLOR },
-              tooltip: { valueFormatter: (value: number) => formatPercent(value) },
+              tooltip: {
+                valueFormatter: (value: number) => formatPercent(value),
+              },
               ...(showEightyLine
                 ? {
                     markLine: {
@@ -289,7 +294,9 @@ export default function transformProps(
       // 80/20 分界线。走隐藏的数值轴，才能落在「累计曲线穿过 80% 水平线」
       // 的那个交点上；挂在类目轴上会被四舍五入到最近的类别。
       // 右轴固定 0~100，所以同一横坐标上的这两个点正好贯穿整个绘图区。
-      ...(showEightyTwentyLine && showCumulativeLine && eightyTwentyPosition >= 0
+      ...(showEightyTwentyLine &&
+      showCumulativeLine &&
+      eightyTwentyPosition >= 0
         ? [
             {
               name: EIGHTY_TWENTY_LABEL,
