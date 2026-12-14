@@ -46,6 +46,8 @@ export enum VizType {
   MapBox = 'mapbox',
   PointClusterMap = 'point_cluster_map',
   MixedTimeseries = 'mixed_timeseries',
+  NurseKpiTable = 'nurse_kpi_table',
+  IndicatorFormatTable = 'indicator_format_table',
   PairedTTest = 'paired_ttest',
   ParallelCoordinates = 'para',
   Partition = 'partition',

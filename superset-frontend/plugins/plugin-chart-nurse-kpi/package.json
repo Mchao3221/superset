@@ -1,0 +1,27 @@
+{
+  "name": "@superset-ui/plugin-chart-nurse-kpi",
+  "version": "0.1.0",
+  "description": "Superset chart - nurse KPI pivot table with view-time dimensions",
+  "keywords": [
+    "kpi",
+    "nurse",
+    "superset"
+  ],
+  "license": "Apache-2.0",
+  "files": [
+    "esm",
+    "lib"
+  ],
+  "sideEffects": false,
+  "main": "lib/index.js",
+  "module": "esm/index.js",
+  "peerDependencies": {
+    "@apache-superset/core": "*",
+    "@superset-ui/chart-controls": "*",
+    "@superset-ui/core": "*",
+    "antd": ">=6.0.0",
+    "echarts": ">=6.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  }
+}

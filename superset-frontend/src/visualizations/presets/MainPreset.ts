@@ -30,6 +30,9 @@ import PairedTTestChartPlugin from '@superset-ui/plugin-chart-paired-t-test';
 import ParallelCoordinatesChartPlugin from '@superset-ui/plugin-chart-parallel-coordinates';
 import { Pareto } from '@superset-ui/plugin-chart-pareto';
 import { PluginChartFishbone } from '@superset-ui/plugin-chart-fishbone';
+import NurseKpiTableChartPlugin, {
+  IndicatorFormatChartPlugin,
+} from '@superset-ui/plugin-chart-nurse-kpi';
 import { ProgressBarRank } from '@superset-ui/plugin-chart-progress-bar-rank';
 import PartitionChartPlugin from '@superset-ui/plugin-chart-partition';
 import TableChartPlugin from '@superset-ui/plugin-chart-table';
@@ -142,6 +145,12 @@ export default class MainPreset extends Preset {
         new EchartsPieChartPlugin().configure({ key: VizType.Pie }),
         new Pareto().configure({ key: VizType.Pareto }),
         new PluginChartFishbone().configure({ key: VizType.Fishbone }),
+        new NurseKpiTableChartPlugin().configure({
+          key: VizType.NurseKpiTable,
+        }),
+        new IndicatorFormatChartPlugin().configure({
+          key: VizType.IndicatorFormatTable,
+        }),
         new ProgressBarRank().configure({ key: VizType.ProgressBarRank }),
         new PivotTableChartPluginV2().configure({ key: VizType.PivotTable }),
         new EchartsRoseChartPlugin().configure({ key: VizType.Rose }),
