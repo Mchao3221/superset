@@ -114,7 +114,7 @@ const IndicatorFormatTable: React.FC<IndicatorFormatProps> = ({
   );
   const [chartType, setChartType] = useState<string>(() => {
     const stored = readStoredState()?.chartType;
-    return stored && CHART_LABEL[stored] ? stored : 'none';
+    return stored && CHART_LABEL[stored] ? stored : 'bar';
   });
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<number>(20022);
   const [pageNo, setPageNo] = useState<number>(1);

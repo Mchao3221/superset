@@ -62,6 +62,8 @@ import { useIsChartAutoRefreshing } from 'src/dashboard/contexts/AutoRefreshCont
 
 import SliceHeader from '../../SliceHeader';
 import MissingChart from '../../MissingChart';
+import { useUiConfig } from 'src/components/UiConfigContext';
+import { isEmbedded } from 'src/dashboard/util/isEmbedded';
 
 import {
   addDangerToast,
@@ -176,6 +178,11 @@ const Chart = (props: ChartProps) => {
   const dispatch = useDispatch();
   const descriptionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+  const uiConfig = useUiConfig();
+  // 嵌入场景下同时隐藏了看板标题与图表控件时，整行图表标题（含控件）都不渲染，
+  // 让图表占满卡片区域（QCManagement 嵌入看板默认就是这个组合）
+  const hideSliceHeader =
+    isEmbedded() && uiConfig.hideTitle && uiConfig.hideChartControls;
 
   const boundActionCreators = useMemo(
     () =>
@@ -375,6 +382,10 @@ const Chart = (props: ChartProps) => {
   }, [resize, props.isFullSize]);
 
   const getHeaderHeight = useCallback((): number => {
+    // 图表标题整行不渲染时不再扣除标题高度，图表占满整个卡片
+    if (hideSliceHeader) {
+      return 0;
+    }
     if (headerRef.current) {
       const computedMarginBottom = getComputedStyle(
         headerRef.current,
@@ -388,7 +399,7 @@ const Chart = (props: ChartProps) => {
       return headerHeight + marginBottom;
     }
     return DEFAULT_HEADER_HEIGHT;
-  }, [headerRef]);
+  }, [headerRef, hideSliceHeader]);
 
   const queriedDttm: string | null = Array.isArray(queriesResponse)
     ? (((queriesResponse[queriesResponse.length - 1] as JsonObject)
@@ -769,58 +780,60 @@ const Chart = (props: ChartProps) => {
       data-test-viz-type={slice.viz_type}
       data-test-chart-name={slice.slice_name}
     >
-      <SliceHeader
-        ref={headerRef}
-        slice={sliceForHeader}
-        isExpanded={isExpanded}
-        isCached={isCached as boolean[]}
-        cachedDttm={cachedDttm as string[]}
-        queriedDttm={queriedDttm as string | null | undefined}
-        updatedDttm={chartUpdateEndTime ?? null}
-        toggleExpandSlice={boundActionCreators.toggleExpandSlice}
-        forceRefresh={forceRefresh}
-        editMode={editMode}
-        annotationQuery={annotationQuery}
-        logExploreChart={logExploreChart}
-        logEvent={boundActionCreators.logEvent}
-        exportCSV={exportCSV}
-        exportPivotCSV={exportPivotCSV}
-        exportXLSX={exportXLSX}
-        exportFullCSV={exportFullCSV}
-        exportFullXLSX={exportFullXLSX}
-        updateSliceName={(name: string) =>
-          props.updateSliceName(props.id, name)
-        }
-        sliceName={props.sliceName}
-        supersetCanExplore={supersetCanExplore}
-        supersetCanShare={supersetCanShare}
-        supersetCanDownload={supersetCanDownload}
-        componentId={props.componentId}
-        dashboardId={props.dashboardId}
-        filters={getActiveFilters() || EMPTY_OBJECT}
-        addSuccessToast={boundActionCreators.addSuccessToast}
-        addDangerToast={boundActionCreators.addDangerToast}
-        addWarningToast={boundActionCreators.addWarningToast}
-        handleToggleFullSize={props.handleToggleFullSize}
-        isFullSize={props.isFullSize}
-        chartStatus={chartStatus || ''}
-        formData={
-          formData as unknown as import('@superset-ui/core').QueryFormData
-        }
-        exploreUrl=""
-        width={width}
-        height={getHeaderHeight()}
-        exportPivotExcel={
-          ((tableSelector: string, sliceName: string) =>
-            exportPivotExcel(
-              tableSelector,
-              sliceName,
-              boundActionCreators.addWarningToast,
-            )) as unknown as (arg0: string) => void
-        }
-        chartHolderRef={props.chartHolderRef}
-        ownState={ownState}
-      />
+      {!hideSliceHeader && (
+        <SliceHeader
+          ref={headerRef}
+          slice={sliceForHeader}
+          isExpanded={isExpanded}
+          isCached={isCached as boolean[]}
+          cachedDttm={cachedDttm as string[]}
+          queriedDttm={queriedDttm as string | null | undefined}
+          updatedDttm={chartUpdateEndTime ?? null}
+          toggleExpandSlice={boundActionCreators.toggleExpandSlice}
+          forceRefresh={forceRefresh}
+          editMode={editMode}
+          annotationQuery={annotationQuery}
+          logExploreChart={logExploreChart}
+          logEvent={boundActionCreators.logEvent}
+          exportCSV={exportCSV}
+          exportPivotCSV={exportPivotCSV}
+          exportXLSX={exportXLSX}
+          exportFullCSV={exportFullCSV}
+          exportFullXLSX={exportFullXLSX}
+          updateSliceName={(name: string) =>
+            props.updateSliceName(props.id, name)
+          }
+          sliceName={props.sliceName}
+          supersetCanExplore={supersetCanExplore}
+          supersetCanShare={supersetCanShare}
+          supersetCanDownload={supersetCanDownload}
+          componentId={props.componentId}
+          dashboardId={props.dashboardId}
+          filters={getActiveFilters() || EMPTY_OBJECT}
+          addSuccessToast={boundActionCreators.addSuccessToast}
+          addDangerToast={boundActionCreators.addDangerToast}
+          addWarningToast={boundActionCreators.addWarningToast}
+          handleToggleFullSize={props.handleToggleFullSize}
+          isFullSize={props.isFullSize}
+          chartStatus={chartStatus || ''}
+          formData={
+            formData as unknown as import('@superset-ui/core').QueryFormData
+          }
+          exploreUrl=""
+          width={width}
+          height={getHeaderHeight()}
+          exportPivotExcel={
+            ((tableSelector: string, sliceName: string) =>
+              exportPivotExcel(
+                tableSelector,
+                sliceName,
+                boundActionCreators.addWarningToast,
+              )) as unknown as (arg0: string) => void
+          }
+          chartHolderRef={props.chartHolderRef}
+          ownState={ownState}
+        />
+      )}
 
       {/*
           This usage of dangerouslySetInnerHTML is safe since it is being used to render

@@ -152,7 +152,9 @@ export default function transformProps(
   const eightyTwentyPosition = findEightyTwentyPosition(cumulativePct);
 
   const numberFormatter = getNumberFormatter(yAxisFormat);
-  const cumulativeName = t('Cumulative %');
+  // 累计曲线的显示名：图例、右轴标题和悬浮提示共用，固定中文（不走 i18n，
+  // 避免本地语言包未编译时回退成 "Cumulative %"）。
+  const cumulativeName = '累计百分比';
 
   // 每根柱子按 80/20 规则取固定色：第一根永远高亮，累计占比 ≤ 80% 的
   // 归属「关键少数」，其余是「次要多数」。
@@ -212,8 +214,7 @@ export default function transformProps(
     yAxis: [
       {
         type: 'value',
-        name: metricLabel,
-        nameTextStyle: { align: 'left', fontSize: AXIS_LABEL_FONT_SIZE },
+        // 不设轴标题：指标名已在图例中展示，左轴顶部不再重复显示
         axisLabel: {
           formatter: (value: number) => numberFormatter(value),
           fontSize: AXIS_LABEL_FONT_SIZE,
