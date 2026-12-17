@@ -21,7 +21,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Checkbox,
-  Pagination,
   Select,
   Space,
   Table,
@@ -117,8 +116,6 @@ const IndicatorFormatTable: React.FC<IndicatorFormatProps> = ({
     return stored && CHART_LABEL[stored] ? stored : 'bar';
   });
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<number>(20022);
-  const [pageNo, setPageNo] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(20);
 
   useEffect(() => {
     try {
@@ -254,11 +251,6 @@ const IndicatorFormatTable: React.FC<IndicatorFormatProps> = ({
       return a.org_name.localeCompare(b.org_name, 'zh-CN');
     });
   }, [data, indicatorId, timeLevel, selectedOrgs, selectedHospitals]);
-
-  // 数据或筛选变化后回到第一页
-  useEffect(() => {
-    setPageNo(1);
-  }, [rows]);
 
   const chartVisible = chartType !== 'none';
   const chartRows = useMemo(() => {
@@ -460,7 +452,7 @@ const IndicatorFormatTable: React.FC<IndicatorFormatProps> = ({
 
   const tableHeight = Math.max(
     100,
-    (height || 400) - 142 - 36 - (chartVisible ? CHART_PANEL_HEIGHT + 30 : 0),
+    (height || 400) - 142 - (chartVisible ? CHART_PANEL_HEIGHT + 30 : 0),
   );
   const emptyText =
     data.length === 0
@@ -578,52 +570,22 @@ const IndicatorFormatTable: React.FC<IndicatorFormatProps> = ({
           )}
         </div>
       </div>
-      <div
-        style={{
-          flex: '1 1 auto',
-          minHeight: 0,
-          padding: '0 8px',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <div style={{ flex: '1 1 auto', minHeight: 0, overflow: 'hidden' }}>
-          <Table
-            size="small"
-            bordered
-            columns={columns}
-            dataSource={rows}
-            rowKey={row => row.key}
-            pagination={false}
-            scroll={{ x: 'max-content', y: tableHeight }}
-            locale={{ emptyText }}
-          />
-        </div>
-        {/* 分页器固定在表格区底部、图表面板上方，不随表格行数多少上下跳动 */}
-        <div
-          style={{
-            flex: '0 0 auto',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            alignItems: 'center',
-            padding: '2px 0 6px',
-            borderTop: '1px solid #f0f0f0',
+      <div style={{ flex: '1 1 auto', minHeight: 0, padding: '0 8px 8px' }}>
+        <Table
+          size="small"
+          bordered
+          columns={columns}
+          dataSource={rows}
+          rowKey={row => row.key}
+          pagination={{
+            pageSize: 20,
+            showSizeChanger: true,
+            pageSizeOptions: ['10', '20', '50', '100'],
+            showTotal: total => `共 ${total} 行`,
           }}
-        >
-          <Pagination
-            size="small"
-            current={pageNo}
-            pageSize={pageSize}
-            total={rows.length}
-            showSizeChanger
-            pageSizeOptions={['10', '20', '50', '100']}
-            onChange={(nextPage, nextSize) => {
-              setPageNo(nextSize !== pageSize ? 1 : nextPage);
-              setPageSize(nextSize);
-            }}
-            onShowSizeChange={() => setPageNo(1)}
-          />
-        </div>
+          scroll={{ x: 'max-content', y: tableHeight }}
+          locale={{ emptyText }}
+        />
       </div>
       {chartVisible && (
         <div
